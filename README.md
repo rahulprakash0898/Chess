@@ -108,7 +108,3 @@ The client runs on `http://localhost:5173` and proxies `/api` and `/socket.io` r
 - Local mode does not enforce check, castling, en passant, or draw/stalemate rules.
 - Online mode requires two separate user accounts (the same user cannot play both White and Black).
 - Online mode does not currently include draw offers, resignation, or move timers/clocks.
-
-## Credits
-
-Original local chess game by Neeraj Patil. Online multiplayer and account improvements by Rahul Prakash.
