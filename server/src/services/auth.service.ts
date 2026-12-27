@@ -1,7 +1,7 @@
 import { hash, compare } from 'bcrypt';
 import { sign } from 'jsonwebtoken';
 import { SECRET_KEY } from '@config';
-import { CreateUserDto } from '@dtos/users.dto';
+import { CreateUserDto, LoginUserDto } from '@dtos/users.dto';
 import { HttpException } from '@exceptions/HttpException';
 import { DataStoredInToken, TokenData } from '@interfaces/auth.interface';
 import { User } from '@interfaces/users.interface';
@@ -14,17 +14,28 @@ class AuthService {
   public async signup(userData: CreateUserDto): Promise<User> {
     if (isEmpty(userData)) throw new HttpException(400, 'userData is empty');
 
+    const normalizedEmail = userData.email.trim().toLowerCase();
+    const normalizedFullName = userData.fullName.trim();
+
     const findUser: User = await this.users.findOne({ userName: userData.userName });
     if (findUser) throw new HttpException(409, `This username already exists`);
 
+    const findEmail: User = await this.users.findOne({ email: normalizedEmail });
+    if (findEmail) throw new HttpException(409, `This email already exists`);
+
     const hashedPassword = await hash(userData.password, 10);
-    const createUserData: User = await this.users.create({ ...userData, password: hashedPassword });
+    const createUserData: User = await this.users.create({
+      ...userData,
+      fullName: normalizedFullName,
+      email: normalizedEmail,
+      password: hashedPassword,
+    });
 
     createUserData.password = undefined;
     return createUserData;
   }
 
-  public async login(userData: CreateUserDto): Promise<{ tokenData: TokenData; findUser: User }> {
+  public async login(userData: LoginUserDto): Promise<{ tokenData: TokenData; findUser: User }> {
     if (isEmpty(userData)) throw new HttpException(400, 'userData is empty');
 
     const findUser: User = await this.users.findOne({ userName: userData.userName });
