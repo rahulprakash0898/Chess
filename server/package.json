@@ -5,9 +5,6 @@
   "description": "Chess Game backend",
   "license": "ISC",
   "author": "Rahul Prakash",
-  "contributors": [
-    "Neeraj Patil"
-  ],
   "scripts": {
     "start": "npm run build && cross-env NODE_ENV=production node dist/server.js",
     "dev": "cross-env NODE_ENV=development nodemon",
@@ -57,7 +54,7 @@
     "eslint-plugin-prettier": "^4.2.1",
     "node-config": "^0.0.2",
     "node-gyp": "^9.1.0",
-    "nodemon": "^2.0.19",
+    "nodemon": "^2.0.22",
     "prettier": "^2.7.1",
     "ts-node": "^10.9.1",
     "tsc-alias": "^1.7.0",
