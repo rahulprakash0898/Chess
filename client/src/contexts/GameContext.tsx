@@ -44,6 +44,7 @@ type GameContextType = {
   opponentStatus: OpponentStatus;
   onlineState: OnlineGameState | null;
   onlineError: string | null;
+  createOnlineGame: (cb?: (gameId: string) => void) => void;
   joinOnlineGame: (gameId: string, cb?: () => void) => void;
   leaveOnlineGame: () => void;
   makeOnlineMove: (
@@ -75,6 +76,7 @@ const initialContext: GameContextType = {
   opponentStatus: "waiting",
   onlineState: null,
   onlineError: null,
+  createOnlineGame: () => {},
   joinOnlineGame: () => {},
   leaveOnlineGame: () => {},
   makeOnlineMove: () => {},
@@ -438,10 +440,41 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({
     fetchSavedGamesOfUser();
   };
 
+  const createOnlineGame = (cb?: (gameId: string) => void) => {
+    if (activeOnlineGameIdRef.current) {
+      socketRef.current?.emit("leave_game", {
+        gameId: activeOnlineGameIdRef.current,
+      });
+      activeOnlineGameIdRef.current = null;
+      localStorage.removeItem("_onlineGameId");
+    }
+
+    setGameMode("online");
+    setOnlineError(null);
+    const socket = ensureSocket();
+
+    socket.emit(
+      "create_game",
+      {},
+      (ack?: {
+        ok: boolean;
+        error?: string;
+        data?: { gameState: OnlineGameState };
+      }) => {
+        if (ack?.ok && ack.data) {
+          toast.success(`Room "${ack.data.gameState.gameId}" created!`);
+          cb && cb(ack.data.gameState.gameId);
+        } else if (ack && !ack.ok) {
+          setOnlineError(ack.error || "Unable to create game");
+        }
+      }
+    );
+  };
+
   const joinOnlineGame = (gameId: string, cb?: () => void) => {
-    const trimmed = gameId.trim();
+    const trimmed = gameId.trim().toUpperCase();
     if (!trimmed) {
-      toast.error("Please enter a Game ID");
+      toast.error("Please enter a room code");
       return;
     }
 
@@ -533,6 +566,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({
         opponentStatus,
         onlineState,
         onlineError,
+        createOnlineGame,
         joinOnlineGame,
         leaveOnlineGame,
         makeOnlineMove,

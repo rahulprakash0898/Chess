@@ -22,7 +22,8 @@
 .game-over-modal .modal-inner,
 .start-new-game-modal .modal-inner {
   width: 802px;
-  height: 300px;
+  min-height: 320px;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -50,12 +51,36 @@
   font-weight: 500;
 }
 
-.start-new-game-modal .modal-body > form {
+.start-new-game-modal .modal-body > form,
+.start-new-game-modal .start-modal-content,
+.start-new-game-modal .start-modal-content > form,
+.start-new-game-modal .online-mode-options,
+.start-new-game-modal .online-option-section {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  row-gap: 1rem;
+  row-gap: 0.75rem;
+}
+
+.start-new-game-modal .create-online-btn {
+  padding: 10px 24px;
+  font-size: 1.1rem;
+  border-radius: 5px;
+  border: none;
+  background-color: #55361a;
+  color: #fff;
+  cursor: pointer;
+}
+
+.start-new-game-modal .create-online-btn:hover {
+  background-color: #68401d;
+}
+
+.start-new-game-modal .online-divider {
+  font-size: 0.9rem;
+  color: #aaa;
+  text-transform: uppercase;
 }
 
 .start-new-game-modal .game-id-form {

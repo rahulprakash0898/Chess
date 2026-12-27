@@ -7,6 +7,7 @@ const StartNewGameModal = () => {
   const {
     openStartGameModal,
     updateGameId,
+    createOnlineGame,
     joinOnlineGame,
     gameMode,
     onlineError,
@@ -15,18 +16,19 @@ const StartNewGameModal = () => {
   const [selectedMode, setSelectedMode] = useState<GameMode>(gameMode);
   const [gameId, setGameId] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleLocalSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (selectedMode === "online") {
-      joinOnlineGame(gameId, () => setGameId(""));
-    } else {
-      updateGameId(gameId, () => setGameId(""));
-    }
+    updateGameId(gameId, () => setGameId(""));
+  };
+
+  const handleJoinSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    joinOnlineGame(gameId, () => setGameId(""));
   };
 
   return (
     <Modal className="start-new-game-modal" show={openStartGameModal}>
-      <form onSubmit={(e) => handleSubmit(e)}>
+      <div className="start-modal-content">
         <div className="mode-toggle">
           <button
             type="button"
@@ -43,28 +45,57 @@ const StartNewGameModal = () => {
             Online Mode
           </button>
         </div>
-        <h2>
-          {selectedMode === "online"
-            ? "Enter Room ID to create or join an online game"
-            : "Enter Game ID to start a local game"}
-        </h2>
-        <div className="game-id-form">
-          <input
-            type="text"
-            value={gameId}
-            placeholder={
-              selectedMode === "online" ? "Room / Game ID" : "Game ID"
-            }
-            onChange={(e) => setGameId(e.target.value)}
-          />
-          <button type="submit" className="btn">
-            {selectedMode === "online" ? "Join" : "Start"}
-          </button>
-        </div>
-        {selectedMode === "online" && onlineError && (
-          <p className="online-error-text">{onlineError}</p>
+
+        {selectedMode === "local" ? (
+          <form onSubmit={handleLocalSubmit}>
+            <h2>Enter Game ID to start a local game</h2>
+            <div className="game-id-form">
+              <input
+                type="text"
+                value={gameId}
+                placeholder="Game ID"
+                onChange={(e) => setGameId(e.target.value)}
+              />
+              <button type="submit" className="btn">
+                Start
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="online-mode-options">
+            <div className="online-option-section">
+              <h2>Create a new online game</h2>
+              <button
+                type="button"
+                className="btn create-online-btn"
+                onClick={() => createOnlineGame()}
+              >
+                Create Game
+              </button>
+            </div>
+
+            <div className="online-divider">or</div>
+
+            <form onSubmit={handleJoinSubmit} className="online-option-section">
+              <h2>Join with a room code</h2>
+              <div className="game-id-form">
+                <input
+                  type="text"
+                  value={gameId}
+                  placeholder="6-char Room Code"
+                  maxLength={12}
+                  onChange={(e) => setGameId(e.target.value.toUpperCase())}
+                />
+                <button type="submit" className="btn">
+                  Join Game
+                </button>
+              </div>
+            </form>
+
+            {onlineError && <p className="online-error-text">{onlineError}</p>}
+          </div>
         )}
-      </form>
+      </div>
     </Modal>
   );
 };

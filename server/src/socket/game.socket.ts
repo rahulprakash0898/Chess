@@ -3,6 +3,7 @@ import { DataStoredInToken } from '@interfaces/auth.interface';
 import onlineGameModel from '@models/onlineGames.model';
 import userModel from '@models/users.model';
 import { Chess } from 'chess.js';
+import crypto from 'crypto';
 import http from 'http';
 import { verify } from 'jsonwebtoken';
 import { Server, Socket } from 'socket.io';
@@ -31,6 +32,16 @@ interface SocketAck {
 
 const SQUARE_REGEX = /^[a-h][1-8]$/;
 const PROMOTION_PIECES = new Set(['q', 'r', 'b', 'n']);
+const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const ROOM_CODE_LENGTH = 6;
+
+function generateRoomCode(): string {
+  let code = '';
+  for (let i = 0; i < ROOM_CODE_LENGTH; i++) {
+    code += ROOM_CODE_CHARS[crypto.randomInt(0, ROOM_CODE_CHARS.length)];
+  }
+  return code;
+}
 
 function parseCookies(cookieHeader?: string): Record<string, string> {
   const cookies: Record<string, string> = {};
@@ -174,42 +185,70 @@ export class GameSocketServer {
     this.io.on('connection', socket => {
       const user = socket.data.user as SocketUser;
 
+      socket.on('create_game', async (_rawPayload: unknown, callback?: (ack: SocketAck) => void) => {
+        try {
+          let createdGame = null;
+          for (let attempt = 0; attempt < 5; attempt++) {
+            const gameId = generateRoomCode();
+            try {
+              createdGame = await onlineGameModel.create({
+                gameId,
+                whitePlayer: user._id,
+                pgn: '',
+                status: 'waiting',
+              });
+              break;
+            } catch (err: unknown) {
+              const mongoErr = err as { code?: number };
+              if (mongoErr?.code === 11000) continue;
+              throw err;
+            }
+          }
+
+          if (!createdGame) {
+            return this.emitError(socket, 'Unable to generate a unique room code. Please try again.', callback);
+          }
+
+          const populatedGame = await onlineGameModel
+            .findById(createdGame._id)
+            .populate('whitePlayer', 'userName')
+            .populate('blackPlayer', 'userName');
+
+          if (!populatedGame) {
+            return this.emitError(socket, 'Game not found', callback);
+          }
+
+          await socket.join(populatedGame.gameId);
+          (socket.data.activeGameIds as Set<string>).add(populatedGame.gameId);
+
+          const gameState = this.buildGameStatePayload(populatedGame);
+          const responseData = { playerColor: 'w' as const, gameState };
+
+          socket.emit('joined_game', responseData);
+          socket.emit('game_state', gameState);
+          if (typeof callback === 'function') {
+            callback({ ok: true, data: responseData });
+          }
+        } catch (error) {
+          console.error('Error in create_game:', error);
+          this.emitError(socket, 'Failed to create game', callback);
+        }
+      });
+
       socket.on('join_game', async (rawPayload: unknown, callback?: (ack: SocketAck) => void) => {
         try {
           if (!isPlainObject(rawPayload) || typeof rawPayload.gameId !== 'string') {
             return this.emitError(socket, 'Invalid join_game payload', callback);
           }
 
-          const gameId = rawPayload.gameId.trim();
+          const gameId = rawPayload.gameId.trim().toUpperCase();
           if (!gameId || gameId.length > 64) {
-            return this.emitError(socket, 'Game ID must be between 1 and 64 characters', callback);
+            return this.emitError(socket, 'Room code must be between 1 and 64 characters', callback);
           }
 
-          let game;
-          try {
-            game = await onlineGameModel.findOneAndUpdate(
-              { gameId },
-              {
-                $setOnInsert: {
-                  gameId,
-                  whitePlayer: user._id,
-                  pgn: '',
-                  status: 'waiting',
-                },
-              },
-              { upsert: true, new: true },
-            );
-          } catch (err: unknown) {
-            const mongoErr = err as { code?: number };
-            if (mongoErr?.code === 11000) {
-              game = await onlineGameModel.findOne({ gameId });
-            } else {
-              throw err;
-            }
-          }
-
+          let game = await onlineGameModel.findOne({ gameId });
           if (!game) {
-            return this.emitError(socket, 'Unable to create or join game', callback);
+            return this.emitError(socket, 'Room not found. Please check the room code.', callback);
           }
 
           let playerColor: 'w' | 'b';

@@ -13,6 +13,7 @@ enum VIEWS {
 
 const GameOptionsBoard = () => {
   const [selectedView, setSelectedView] = useState(VIEWS.GAME_STATS);
+  const [copied, setCopied] = useState(false);
   const {
     board,
     gameMode,
@@ -27,9 +28,20 @@ const GameOptionsBoard = () => {
     leaveOnlineGame,
   } = useContext(GameContext);
 
+  const handleCopyCode = async () => {
+    if (!onlineGameId) return;
+    try {
+      await navigator.clipboard.writeText(onlineGameId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored if clipboard permission unavailable
+    }
+  };
+
   const getOpponentStatusText = () => {
     if (!onlineState) return "Not in room";
-    if (!onlineState.blackPlayer) return "Waiting for opponent to join...";
+    if (!onlineState.blackPlayer) return "Waiting for opponent...";
     if (opponentStatus === "left") return "Opponent left the room";
     return "Opponent connected";
   };
@@ -55,6 +67,15 @@ const GameOptionsBoard = () => {
           <div className="game-id">
             <span>{gameMode === "online" ? "Online Room:" : "Game ID:"}</span>
             <span>{gameMode === "online" ? onlineGameId : board.gameId}</span>
+            {gameMode === "online" && onlineGameId && (
+              <button
+                type="button"
+                className="copy-code-btn"
+                onClick={handleCopyCode}
+              >
+                {copied ? "Copied!" : "Copy"}
+              </button>
+            )}
           </div>
 
           {gameMode === "online" && (
