@@ -336,7 +336,7 @@ export class GameSocketServer {
             return this.emitError(socket, 'Invalid make_move payload', callback);
           }
 
-          const gameId = rawPayload.gameId.trim();
+          const gameId = rawPayload.gameId.trim().toUpperCase();
           const from = rawPayload.from.trim();
           const to = rawPayload.to.trim();
           const promotion = rawPayload.promotion;
@@ -457,7 +457,7 @@ export class GameSocketServer {
       socket.on('leave_game', async (rawPayload: unknown) => {
         try {
           if (!isPlainObject(rawPayload) || typeof rawPayload.gameId !== 'string') return;
-          const gameId = rawPayload.gameId.trim();
+          const gameId = rawPayload.gameId.trim().toUpperCase();
           if (!gameId) return;
 
           await socket.leave(gameId);

@@ -267,7 +267,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [syncOnlineBoard]);
 
   useEffect(() => {
-    if (savedOnlineId) {
+    if (activeOnlineGameIdRef.current) {
       ensureSocket();
     }
     return () => {
@@ -276,7 +276,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({
         socketRef.current = null;
       }
     };
-  }, [ensureSocket, savedOnlineId]);
+    // Only auto-connect on mount if a saved online game exists, and disconnect on unmount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const fetchSavedGamesOfUser = async () => {
     const response = await axios.get("/api/games").catch((error) => {
