@@ -44,6 +44,35 @@ export interface PieceCharachteristics {
 
 export type BoardState = (Piece | undefined)[][];
 
+export type GameMode = "local" | "online";
+
+export type ConnectionStatus = "disconnected" | "connecting" | "connected";
+
+export type OpponentStatus = "waiting" | "joined" | "left";
+
+export interface OnlinePlayer {
+  _id: string;
+  userName: string;
+}
+
+export interface OnlineGameState {
+  gameId: string;
+  fen: string;
+  pgn: string;
+  turn: Color;
+  inCheck: boolean;
+  isCheckmate: boolean;
+  isStalemate: boolean;
+  isDraw: boolean;
+  isGameOver: boolean;
+  status: "waiting" | "active" | "finished";
+  result: string;
+  winner: "w" | "b" | "draw" | null;
+  whitePlayer: OnlinePlayer | null;
+  blackPlayer: OnlinePlayer | null;
+  lastMove: { from: string; to: string } | null;
+}
+
 // CONSTANTS
 export const GRID_SIZE = 100;
 export const GRID_CENTER = 50;

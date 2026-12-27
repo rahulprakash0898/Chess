@@ -1,9 +1,10 @@
+import { Color } from "@helpers/Constants";
+import { GameContext } from "@src/contexts/GameContext";
 import { useContext, useState } from "react";
 import FallenPiecesRack from "../FallenPiecesRack/FallenPiecesRack";
+import { SavedGames } from "../SavedGames/SavedGames";
 import Turn from "../Turn/Turn";
 import "./GameOptionsBoard.css";
-import { GameContext } from "@src/contexts/GameContext";
-import { SavedGames } from "../SavedGames/SavedGames";
 
 enum VIEWS {
   GAME_STATS = "game-stats",
@@ -11,8 +12,27 @@ enum VIEWS {
 }
 
 const GameOptionsBoard = () => {
-  const [selectedView, setSelectedView] = useState(VIEWS.NEW_GAME);
-  const { board, startNewGame, saveCurrentGame } = useContext(GameContext);
+  const [selectedView, setSelectedView] = useState(VIEWS.GAME_STATS);
+  const {
+    board,
+    gameMode,
+    startNewGame,
+    saveCurrentGame,
+    onlineGameId,
+    playerColor,
+    connectionStatus,
+    opponentStatus,
+    onlineState,
+    onlineError,
+    leaveOnlineGame,
+  } = useContext(GameContext);
+
+  const getOpponentStatusText = () => {
+    if (!onlineState) return "Not in room";
+    if (!onlineState.blackPlayer) return "Waiting for opponent to join...";
+    if (opponentStatus === "left") return "Opponent left the room";
+    return "Opponent connected";
+  };
 
   return (
     <div className="game-options-board">
@@ -27,15 +47,73 @@ const GameOptionsBoard = () => {
           className={`btn ${selectedView === VIEWS.NEW_GAME ? "active" : ""}`}
           onClick={() => setSelectedView(VIEWS.NEW_GAME)}
         >
-          New / Save Game
+          {gameMode === "online" ? "Online / Menu" : "New / Save Game"}
         </button>
       </div>
       {selectedView === VIEWS.GAME_STATS && (
         <div className="stats">
           <div className="game-id">
-            <span>Game ID:</span>
-            <span>{board.gameId}</span>
+            <span>{gameMode === "online" ? "Online Room:" : "Game ID:"}</span>
+            <span>{gameMode === "online" ? onlineGameId : board.gameId}</span>
           </div>
+
+          {gameMode === "online" && (
+            <div className="online-status-panel">
+              <div className="status-row">
+                <span>Connection:</span>
+                <span className={`conn-badge ${connectionStatus}`}>
+                  {connectionStatus}
+                </span>
+              </div>
+              <div className="status-row">
+                <span>You:</span>
+                <span>
+                  {playerColor === Color.WHITE
+                    ? "White"
+                    : playerColor === Color.BLACK
+                    ? "Black"
+                    : "-"}
+                </span>
+              </div>
+              {onlineState && (
+                <>
+                  <div className="status-row">
+                    <span>White:</span>
+                    <span>{onlineState.whitePlayer?.userName || "-"}</span>
+                  </div>
+                  <div className="status-row">
+                    <span>Black:</span>
+                    <span>
+                      {onlineState.blackPlayer?.userName || "Waiting..."}
+                    </span>
+                  </div>
+                </>
+              )}
+              <div className="status-row">
+                <span>Opponent:</span>
+                <span className={`opp-status ${opponentStatus}`}>
+                  {getOpponentStatusText()}
+                </span>
+              </div>
+              {onlineState?.inCheck && !onlineState.isGameOver && (
+                <div className="check-banner">Check!</div>
+              )}
+              {onlineState?.isGameOver && (
+                <div className="result-banner">
+                  Result:{" "}
+                  {onlineState.winner === "draw"
+                    ? `Draw (${onlineState.result.replace("_", " ")})`
+                    : `${
+                        onlineState.winner === "w" ? "White" : "Black"
+                      } Won (${onlineState.result})`}
+                </div>
+              )}
+              {onlineError && (
+                <div className="online-error-banner">{onlineError}</div>
+              )}
+            </div>
+          )}
+
           <Turn />
           <FallenPiecesRack />
         </div>
@@ -48,18 +126,31 @@ const GameOptionsBoard = () => {
             }}
             className="btn"
           >
-            Start New Game
-          </button>
-          <button
-            onClick={() => {
-              saveCurrentGame();
-            }}
-            className="btn"
-          >
-            Save Game
+            Start / Join Game
           </button>
 
-          <SavedGames />
+          {gameMode === "online" ? (
+            <button
+              onClick={() => {
+                leaveOnlineGame();
+              }}
+              className="btn"
+            >
+              Leave Online Room
+            </button>
+          ) : (
+            <>
+              <button
+                onClick={() => {
+                  saveCurrentGame();
+                }}
+                className="btn"
+              >
+                Save Game
+              </button>
+              <SavedGames />
+            </>
+          )}
         </div>
       )}
     </div>

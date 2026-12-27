@@ -91,3 +91,33 @@
 .start-new-game-modal .game-id-form > button:hover {
   background-color: #68401d;
 }
+
+.start-new-game-modal .mode-toggle {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.start-new-game-modal .mode-btn {
+  padding: 0.5rem 1.25rem;
+  font-size: 1rem;
+  border-radius: 5px;
+  border: 1px solid #55361a;
+  background-color: #21201d;
+  color: #fff;
+  cursor: pointer;
+}
+
+.start-new-game-modal .mode-btn.active {
+  background-color: #55361a;
+}
+
+.start-new-game-modal .online-error-text {
+  color: #ff6b6b;
+  font-size: 0.95rem;
+}
+
+.game-over-modal .game-over-subtitle {
+  margin: 0.25rem 0 1rem;
+  font-size: 1.1rem;
+  color: #ccc;
+}

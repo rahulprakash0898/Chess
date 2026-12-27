@@ -48,6 +48,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
       // Clear local storage
       localStorage.removeItem("user");
       localStorage.removeItem("_gameId");
+      localStorage.removeItem("_onlineGameId");
       setUser(undefined);
     }
   };

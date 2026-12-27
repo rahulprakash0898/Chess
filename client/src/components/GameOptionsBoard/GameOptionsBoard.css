@@ -67,3 +67,71 @@
 .new-game-options .btn:hover {
   background-color: #68401d;
 }
+
+.online-status-panel {
+  display: flex;
+  flex-direction: column;
+  row-gap: 0.5rem;
+  padding: 1rem;
+  border: 2px solid #302e2b;
+  border-radius: 5px;
+  font-size: 0.95rem;
+}
+
+.online-status-panel .status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.conn-badge {
+  text-transform: capitalize;
+  font-weight: 600;
+}
+
+.conn-badge.connected {
+  color: #4caf50;
+}
+
+.conn-badge.connecting {
+  color: #ffb74d;
+}
+
+.conn-badge.disconnected {
+  color: #ef5350;
+}
+
+.opp-status.left {
+  color: #ffb74d;
+}
+
+.opp-status.joined {
+  color: #4caf50;
+}
+
+.check-banner {
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
+  background-color: #8b2635;
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+}
+
+.result-banner {
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
+  background-color: #2e5e4e;
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+}
+
+.online-error-banner {
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
+  background-color: #5c1f1f;
+  color: #ff9e9e;
+  font-size: 0.85rem;
+}
