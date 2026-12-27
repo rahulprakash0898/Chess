@@ -1,23 +1,16 @@
-### Chess Game Client
-This is the client-side code for the Chess Game web application. It is built using React and TypeScript.
+# Chess Game Client
 
-### Folder Structure
+React + TypeScript + Vite frontend for the Chess application.
 
-```
+## Folder Structure
+
+```text
 client
 ├── helpers
 │   ├── Constants.ts
 │   └── Utils.ts
-├── index.html
-├── package.json
-├── package-lock.json
-├── public
-│   └── assets
-│       └── images
-├── README.md
+├── public/assets/images
 ├── src
-│   ├── App.css
-│   ├── App.tsx
 │   ├── components
 │   │   ├── Chessboard
 │   │   ├── FallenPiecesRack
@@ -30,36 +23,27 @@ client
 │   ├── contexts
 │   │   ├── GameContext.tsx
 │   │   └── UserContext.tsx
-│   ├── index.css
-│   ├── main.tsx
 │   ├── models
-│   │   ├── Bishop.ts
-│   │   ├── Board.ts
-│   │   ├── King.ts
-│   │   ├── Knight.ts
-│   │   ├── Pawn.ts
-│   │   ├── Piece.ts
-│   │   ├── Queen.ts
-│   │   └── Rook.ts
 │   └── pages
 │       ├── ChessGame
 │       ├── Login
 │       └── SignUp
-├── tsconfig.json
-├── tsconfig.node.json
-├── vercel.json
+├── package.json
 └── vite.config.ts
 ```
 
-- The `public` folder contains the static images.
-- The `src` folder contains the source code of the project
-- The `components` folder contains reusable UI componenets used in the client.
-- The `contexts` folder cotnains the React contexts that are used in the client to easily share common methods and variables accross all components.
-- The `models` folder contains the models of the chess pieces and the board. It contains all pieces on board in form of classes and has methods to calculate and validate all possible moves for each piece.
-- The `pages` folder contains the pages of the application. Each page is a React component that is rendered when the user navigates to a specific route.
-- The `helpers` folder contains the constants and utility functions used in the client.
+- `public/assets/images`: Piece and page image assets.
+- `src/components`: UI components including the board, modals, turn indicator, captured pieces rack, and game options panel.
+- `src/contexts`: `UserContext` for auth state and `GameContext` for local game state and Socket.IO online multiplayer state.
+- `src/models`: Local mode board and piece classes (`Board`, `Piece`, `Pawn`, `Rook`, `Knight`, `Bishop`, `Queen`, `King`).
+- `src/pages`: `Login`, `SignUp`, and `ChessGame` pages.
+- `vite.config.ts`: Proxies `/api` and `/socket.io` (`ws: true`) to `http://localhost:5000`.
 
-### How to run the client
-1. Install the dependencies using `npm install`
-2. Run the client using `npm run dev`
-3. The client will be running on `http://localhost:5173/`
+## Running the Client
+
+```bash
+npm install
+npm run dev
+```
+
+The app will be available at `http://localhost:5173`.
