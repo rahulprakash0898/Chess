@@ -18,9 +18,9 @@ class GameRoutes implements Routes {
     this.router.post(`${this.path}/`, validationMiddleware(CreateOrUpdateGameDto, 'body'), authMiddleware, this.gamesController.createGame);
     this.router.get(`${this.path}/`, authMiddleware, this.gamesController.getAllGamesOfUser);
 
-    this.router.get(`${this.path}/:id`, this.gamesController.getGameById);
-    this.router.put(`${this.path}/:id`, validationMiddleware(CreateOrUpdateGameDto, 'body'), this.gamesController.updateGame);
-    this.router.delete(`${this.path}/:id`, this.gamesController.deleteGame);
+    this.router.get(`${this.path}/:id`, authMiddleware, this.gamesController.getGameById);
+    this.router.put(`${this.path}/:id`, authMiddleware, validationMiddleware(CreateOrUpdateGameDto, 'body'), this.gamesController.updateGame);
+    this.router.delete(`${this.path}/:id`, authMiddleware, this.gamesController.deleteGame);
   }
 }
 

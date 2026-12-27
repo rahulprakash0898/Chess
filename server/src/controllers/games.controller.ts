@@ -1,7 +1,7 @@
 import { CreateOrUpdateGameDto } from '@/dtos/games.dto';
 import { RequestWithUser } from '@/interfaces/auth.interface';
 import GameService from '@/services/games.service';
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Response } from 'express';
 
 class GamesController {
   public gameService = new GameService();
@@ -29,10 +29,11 @@ class GamesController {
     }
   };
 
-  public getGameById = async (req: Request, res: Response, next: NextFunction) => {
+  public getGameById = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const gameId: string = req.params.id;
-      const findOneGameData = await this.gameService.getGameById(gameId);
+      const userId: string = req.user._id;
+      const findOneGameData = await this.gameService.getGameById(gameId, userId);
 
       res.status(200).json({ data: findOneGameData, message: 'findOne' });
     } catch (error) {
@@ -40,11 +41,12 @@ class GamesController {
     }
   };
 
-  public updateGame = async (req: Request, res: Response, next: NextFunction) => {
+  public updateGame = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const gameId: string = req.params.id;
+      const userId: string = req.user._id;
       const gameData: CreateOrUpdateGameDto = req.body;
-      const updateGameData = await this.gameService.updateGame(gameId, gameData);
+      const updateGameData = await this.gameService.updateGame(gameId, gameData, userId);
 
       res.status(200).json({ data: updateGameData, message: 'update' });
     } catch (error) {
@@ -52,10 +54,11 @@ class GamesController {
     }
   };
 
-  public deleteGame = async (req: Request, res: Response, next: NextFunction) => {
+  public deleteGame = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const gameId: string = req.params.id;
-      const deleteGameData = await this.gameService.deleteGame(gameId);
+      const userId: string = req.user._id;
+      const deleteGameData = await this.gameService.deleteGame(gameId, userId);
 
       res.status(200).json({ data: deleteGameData, message: 'delete' });
     } catch (error) {
