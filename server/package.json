@@ -4,7 +4,10 @@
   "private": false,
   "description": "Chess Game backend",
   "license": "ISC",
-  "author": "Neeraj Patil",
+  "author": "Rahul Prakash",
+  "contributors": [
+    "Neeraj Patil"
+  ],
   "scripts": {
     "start": "npm run build && cross-env NODE_ENV=production node dist/server.js",
     "dev": "cross-env NODE_ENV=development nodemon",
